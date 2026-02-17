@@ -1,0 +1,250 @@
+# Production Configuration for Time Series Forecasting Framework
+# ================================================================
+
+framework:
+  name: "Time Series Forecasting Framework"
+  version: "1.0.0"
+  log_level: "INFO"
+  environment: "production"
+
+# Data Configuration
+data:
+  frequency: "M"  # Monthly data
+  min_training_periods: 36  # Minimum 3 years for production
+  validation_split: 0.15
+  data_quality_checks: true
+  missing_value_threshold: 0.05  # Stricter threshold for production
+  outlier_detection: true
+  outlier_threshold: 3.5  # More conservative outlier detection
+
+# Model Configurations
+models:
+  arima:
+    auto_arima: true
+    seasonal: true
+    stepwise: true
+    suppress_warnings: true
+    max_p: 3  # More conservative for production
+    max_q: 3
+    max_P: 2
+    max_Q: 2
+    max_d: 2
+    max_D: 1
+    information_criterion: "bic"  # More conservative criterion
+    
+  sarimax:
+    order: [1, 1, 1]
+    seasonal_order: [1, 1, 1, 12]
+    trend: "c"
+    enforce_stationarity: false
+    enforce_invertibility: false
+    concentrate_scale: true
+
+# Performance Monitoring Configuration
+monitoring:
+  frequency: "monthly"
+  performance_metrics:
+    - "mape"
+    - "rmse"
+    - "mae"
+    - "mase"
+    - "bias"
+    - "forecast_accuracy"
+  
+  # Stricter performance thresholds for production
+  performance_thresholds:
+    mape: 12.0        # 12% MAPE threshold
+    rmse: 800.0       # RMSE threshold
+    mae: 400.0        # MAE threshold
+    mase: 1.2         # MASE threshold
+    bias: 50.0        # Bias threshold
+    forecast_accuracy: 85.0  # 85% accuracy threshold
+  
+  # Drift detection thresholds
+  data_drift_threshold: 0.08
+  concept_drift_threshold: 0.12
+  retraining_threshold: 0.15
+  
+  # Trend analysis
+  trend_analysis_window: 6  # months
+  trend_significance_threshold: 0.01  # More stringent
+
+# Alert Configuration
+alerts:
+  enabled: true
+  email_notifications: true
+  dashboard_alerts: true
+  alert_levels:
+    - "warning"
+    - "critical"
+  escalation_delay_hours: 12  # Faster escalation in production
+  
+  # Production email settings
+  email_settings:
+    smtp_server: "${SMTP_SERVER}"
+    smtp_port: 587
+    sender_email: "${SENDER_EMAIL}"
+    use_tls: true
+    username: "${SMTP_USERNAME}"
+    password: "${SMTP_PASSWORD}"
+    recipients:
+      - "data-science-team@citi.com"
+      - "contact-center-ops@citi.com"
+      - "capacity-planning@citi.com"
+
+# Scenario Handling Configuration
+scenarios:
+  known_impact_adjustment: true
+  unknown_impact_detection: true
+  automatic_adaptation: false  # Always require manual approval in production
+  accuracy_threshold: 15.0  # Production threshold
+  
+  # More sensitive scenario detection for production
+  distribution_change_threshold: 1.5  # 1.5 standard deviations
+  seasonal_change_threshold: 0.25    # 25% change
+  accuracy_degradation_threshold: 0.15 # 15% degradation
+  
+  # Production scenario templates for Call Volume forecasting
+  scenario_templates:
+    - id: "holiday_impact"
+      type: "known_impact"
+      description: "Holiday periods affecting call volume"
+      impact_level: "high"
+      affected_variables: ["call_volume"]
+      monitoring_rules:
+        holiday_check:
+          type: "date_range"
+          dates: ["2024-12-20:2024-01-05", "2024-07-01:2024-07-15", "2024-11-25:2024-11-29"]
+    
+    - id: "system_maintenance"
+      type: "known_impact"
+      description: "Scheduled system maintenance affecting call patterns"
+      impact_level: "medium"
+      affected_variables: ["call_volume", "call_duration"]
+      
+    - id: "product_launch"
+      type: "known_impact"
+      description: "New product launches driving call volume"
+      impact_level: "high"
+      affected_variables: ["call_volume"]
+      
+    - id: "regulatory_changes"
+      type: "known_impact"
+      description: "Regulatory changes affecting customer inquiries"
+      impact_level: "medium"
+      affected_variables: ["call_volume", "call_types"]
+
+# Integration Configuration
+integration:
+  model_registry_path: "${MODEL_REGISTRY_PATH}"
+  data_storage_path: "${DATA_STORAGE_PATH}"
+  logs_path: "${LOGS_PATH}"
+  backup_enabled: true
+  backup_frequency: "weekly"
+  
+  # Production database settings
+  database:
+    enabled: true
+    connection_string: "${DATABASE_CONNECTION_STRING}"
+    connection_pool_size: 10
+    max_overflow: 20
+    pool_timeout: 30
+  
+  # Production API settings
+  api:
+    enabled: true
+    host: "0.0.0.0"
+    port: 8000
+    debug: false
+    workers: 4
+    
+  # Security settings
+  security:
+    api_key_required: true
+    rate_limiting: true
+    max_requests_per_minute: 100
+
+# Call Volume Specific Configuration
+call_volume:
+  # Business hours for call volume analysis
+  business_hours:
+    start: "06:00"  # Extended hours for global operations
+    end: "22:00"
+    timezone: "America/New_York"
+  
+  # Seasonal patterns
+  seasonal_patterns:
+    weekly: true
+    monthly: true
+    quarterly: true
+    yearly: true
+    holiday_adjustments: true
+  
+  # Contact center specific metrics
+  capacity_planning:
+    service_level_target: 0.85  # 85% service level target
+    average_handle_time: 280    # 4.67 minutes in seconds
+    shrinkage_factor: 0.25      # 25% shrinkage
+    occupancy_target: 0.85      # 85% occupancy
+  
+  # Forecasting horizons
+  forecast_horizons:
+    short_term: 3   # 3 months
+    medium_term: 6  # 6 months
+    long_term: 12   # 12 months
+    strategic: 24   # 24 months for strategic planning
+
+# Production specific settings
+production:
+  high_availability: true
+  load_balancing: true
+  auto_scaling: true
+  
+  # Monitoring and observability
+  monitoring:
+    health_checks: true
+    metrics_collection: true
+    distributed_tracing: true
+    
+  # Performance optimization
+  performance:
+    caching_enabled: true
+    cache_ttl: 3600  # 1 hour
+    parallel_processing: true
+    max_workers: 8
+    
+  # Disaster recovery
+  disaster_recovery:
+    backup_retention_days: 90
+    cross_region_backup: true
+    automated_failover: true
+    
+  # Compliance and auditing
+  compliance:
+    audit_logging: true
+    data_retention_days: 2555  # 7 years
+    encryption_at_rest: true
+    encryption_in_transit: true
+    
+# Resource limits
+resources:
+  memory_limit: "8GB"
+  cpu_limit: "4"
+  disk_space_limit: "100GB"
+  
+# Notification channels
+notifications:
+  slack:
+    enabled: true
+    webhook_url: "${SLACK_WEBHOOK_URL}"
+    channels:
+      - "#data-science-alerts"
+      - "#contact-center-ops"
+  
+  pagerduty:
+    enabled: true
+    integration_key: "${PAGERDUTY_INTEGRATION_KEY}"
+    
+  dashboard:
+    enabled: true
+    refresh_interval: 300  # 5 minutes
