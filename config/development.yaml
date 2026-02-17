@@ -1,0 +1,186 @@
+# Development Configuration for Time Series Forecasting Framework
+# =================================================================
+
+framework:
+  name: "Time Series Forecasting Framework"
+  version: "1.0.0"
+  log_level: "DEBUG"
+  environment: "development"
+
+# Data Configuration
+data:
+  frequency: "M"  # Monthly data
+  min_training_periods: 24  # Minimum 2 years of monthly data
+  validation_split: 0.2
+  data_quality_checks: true
+  missing_value_threshold: 0.1  # 10% missing values threshold
+  outlier_detection: true
+  outlier_threshold: 3.0  # 3 standard deviations
+
+# Model Configurations
+models:
+  arima:
+    auto_arima: true
+    seasonal: true
+    stepwise: true
+    suppress_warnings: true
+    max_p: 5
+    max_q: 5
+    max_P: 2
+    max_Q: 2
+    max_d: 2
+    max_D: 1
+    information_criterion: "aic"
+    
+  sarimax:
+    order: [1, 1, 1]
+    seasonal_order: [1, 1, 1, 12]
+    trend: "c"
+    enforce_stationarity: false
+    enforce_invertibility: false
+    concentrate_scale: true
+
+# Performance Monitoring Configuration
+monitoring:
+  frequency: "monthly"
+  performance_metrics:
+    - "mape"
+    - "rmse" 
+    - "mae"
+    - "mase"
+    - "bias"
+    - "forecast_accuracy"
+  
+  # Performance thresholds for Call Volume forecasting
+  performance_thresholds:
+    mape: 15.0        # 15% MAPE threshold
+    rmse: 1000.0      # RMSE threshold (adjust based on call volume scale)
+    mae: 500.0        # MAE threshold
+    mase: 1.5         # MASE threshold
+    bias: 100.0       # Bias threshold
+    forecast_accuracy: 80.0  # 80% accuracy threshold
+  
+  # Drift detection thresholds
+  data_drift_threshold: 0.1
+  concept_drift_threshold: 0.15
+  retraining_threshold: 0.2
+  
+  # Trend analysis
+  trend_analysis_window: 6  # months
+  trend_significance_threshold: 0.05
+
+# Alert Configuration
+alerts:
+  enabled: true
+  email_notifications: true
+  dashboard_alerts: true
+  alert_levels:
+    - "info"
+    - "warning"
+    - "critical"
+  escalation_delay_hours: 24
+  
+  # Email settings (for development)
+  email_settings:
+    smtp_server: "localhost"
+    smtp_port: 587
+    sender_email: "noreply@company.com"
+    recipients:
+      - "data-team@company.com"
+      - "operations@company.com"
+
+# Scenario Handling Configuration
+scenarios:
+  known_impact_adjustment: true
+  unknown_impact_detection: true
+  automatic_adaptation: false  # Require manual approval in development
+  accuracy_threshold: 20.0  # Higher threshold for development
+  
+  # Scenario detection sensitivity
+  distribution_change_threshold: 2.0  # 2 standard deviations
+  seasonal_change_threshold: 0.3     # 30% change
+  accuracy_degradation_threshold: 0.2 # 20% degradation
+  
+  # Scenario templates for Call Volume forecasting
+  scenario_templates:
+    - id: "holiday_impact"
+      type: "known_impact"
+      description: "Holiday periods affecting call volume"
+      impact_level: "high"
+      affected_variables: ["call_volume"]
+      monitoring_rules:
+        holiday_check:
+          type: "date_range"
+          dates: ["2024-12-20:2024-01-05", "2024-07-01:2024-07-15"]
+    
+    - id: "system_upgrade"
+      type: "known_impact" 
+      description: "System upgrades affecting call patterns"
+      impact_level: "medium"
+      affected_variables: ["call_volume", "call_duration"]
+      
+    - id: "marketing_campaign"
+      type: "known_impact"
+      description: "Marketing campaigns driving call volume"
+      impact_level: "medium"
+      affected_variables: ["call_volume"]
+
+# Integration Configuration
+integration:
+  model_registry_path: "./models"
+  data_storage_path: "./data"
+  logs_path: "./logs"
+  backup_enabled: true
+  backup_frequency: "daily"  # More frequent backups in development
+  
+  # Database settings (if applicable)
+  database:
+    enabled: false
+    connection_string: "sqlite:///ts_framework.db"
+  
+  # API settings
+  api:
+    enabled: true
+    host: "localhost"
+    port: 8000
+    debug: true
+
+# Call Volume Specific Configuration
+call_volume:
+  # Business hours for call volume analysis
+  business_hours:
+    start: "08:00"
+    end: "18:00"
+    timezone: "UTC"
+  
+  # Seasonal patterns
+  seasonal_patterns:
+    weekly: true
+    monthly: true
+    quarterly: true
+    yearly: true
+  
+  # Contact center specific metrics
+  capacity_planning:
+    service_level_target: 0.8  # 80% service level
+    average_handle_time: 300   # 5 minutes in seconds
+    shrinkage_factor: 0.3      # 30% shrinkage
+  
+  # Forecasting horizons
+  forecast_horizons:
+    short_term: 3   # 3 months
+    medium_term: 6  # 6 months  
+    long_term: 12   # 12 months
+
+# Development specific settings
+development:
+  debug_mode: true
+  verbose_logging: true
+  save_intermediate_results: true
+  plot_diagnostics: true
+  
+  # Testing configuration
+  testing:
+    mock_data_generation: true
+    synthetic_scenarios: true
+    performance_simulation: true
